@@ -210,6 +210,34 @@ class ServiceCategory extends Model
         return rupiah($this->base_price) . ' / ' . $satuan;
     }
 
+    /**
+     * Nama ikon <x-ikon> untuk kategori ini.
+     *
+     * Tidak ada kolom "icon" di tabel — kalau ada, admin harus mengisinya
+     * setiap kali menambah kategori, dan pasti ada yang dibiarkan kosong.
+     *
+     * Jadi dipetakan di sini: lima kategori bawaan dapat ikonnya sendiri,
+     * dan kategori apa pun yang admin tambahkan nanti jatuh ke ikon yang
+     * masuk akal menurut mode harganya. Kategori "Undangan" bermode
+     * per_satuan otomatis dapat ikon kartu — tidak cantik sekali, tapi
+     * tidak pernah kosong.
+     */
+    public function namaIkon(): string
+    {
+        return match ($this->slug) {
+            'cetak-buku'     => 'buku',
+            'banner-spanduk' => 'banner',
+            'poster'         => 'poster',
+            'kartu-nama'     => 'kartu',
+            'stiker-label'   => 'stiker',
+            default          => match ($this->pricing_mode) {
+                self::MODE_HALAMAN => 'buku',
+                self::MODE_LUAS    => 'banner',
+                default            => 'kartu',
+            },
+        };
+    }
+
     /** Dipakai route model binding: /layanan/cetak-buku, bukan /layanan/1 */
     public function getRouteKeyName(): string
     {

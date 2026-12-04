@@ -1,0 +1,514 @@
+/* ==========================================================================
+   PRARORO BALL — Tema
+   --------------------------------------------------------------------------
+   Ditulis tangan, bukan hasil kompilasi Tailwind. Tidak butuh npm sama sekali.
+
+   Palet dan tipografi mengikuti design system neon Vice City yang ada di
+   project: latar midnight indigo dengan empat aksen neon yang dipakai
+   terukur — bukan untuk hiasan, tapi untuk menandai arti.
+
+   Susunan berkas:
+     1. Token          6. Lencana status
+     2. Dasar          7. Formulir
+     3. Tata letak     8. Tabel
+     4. Tipografi      9. Timeline & alur
+     5. Kartu         10. Tombol, notifikasi, responsif
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Alatsi&family=Instrument+Sans:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap');
+
+/* ==========================================================================
+   1. TOKEN
+   ========================================================================== */
+
+:root {
+    /* Empat aksen neon. Masing-masing punya ARTI, bukan sekadar warna. */
+    --pb-pink:   #FF5CA8;   /* aksi utama, tahap aktif, sorotan harga      */
+    --pb-cyan:   #00F0FF;   /* selesai, lunas, tautan                      */
+    --pb-ungu:   #BC6CFF;   /* sedang dikerjakan PraroroBall               */
+    --pb-peach:  #FFB86B;   /* giliran pelanggan bertindak                 */
+    --pb-merah:  #FFB4AB;   /* ditolak, dibatalkan                         */
+
+    /* Lapisan permukaan. Kedalaman dibangun dari tingkat terang permukaan,
+       bukan dari bayangan hitam — bayangan pekat mengotori latar gelap. */
+    --pb-latar:      #0B0F2B;
+    --pb-lapis-0:    #070B27;
+    --pb-lapis-1:    #151935;
+    --pb-lapis-2:    #191D3A;
+    --pb-lapis-3:    #242845;
+    --pb-lapis-4:    #2F3350;
+
+    /* Teks dan garis */
+    --pb-teks:       #DFE0FF;
+    --pb-teks-lemah: #C1C4E9;
+    --pb-teks-samar: #8B8EB1;
+    --pb-garis:      #2A2E4C;
+    --pb-garis-kuat: #414563;
+
+    /* Warna aksen kartu. Ditimpa per elemen dengan style="--aksen: #..."
+       yang diisi dari kolom accent_color tiap kategori. */
+    --aksen: var(--pb-pink);
+
+    /* Huruf */
+    --pb-judul: 'Alatsi', 'Trebuchet MS', system-ui, sans-serif;
+    --pb-badan: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --pb-angka: 'Red Hat Mono', 'Consolas', 'Courier New', monospace;
+
+    /* Jarak, kelipatan 8 dengan langkah 4 untuk elemen mikro */
+    --pb-s1: 4px;  --pb-s2: 8px;  --pb-s3: 16px;
+    --pb-s4: 24px; --pb-s5: 32px; --pb-s6: 48px;
+
+    /* Radius */
+    --pb-r-sm: 6px;  --pb-r: 10px;   --pb-r-md: 12px;
+    --pb-r-lg: 16px; --pb-r-xl: 24px;
+
+    /* Gerak */
+    --pb-cepat: 120ms ease-out;
+    --pb-masuk: 240ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* ==========================================================================
+   2. DASAR
+   ========================================================================== */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: var(--pb-latar);
+    color: var(--pb-teks);
+    font-family: var(--pb-badan);
+    font-size: 16px;
+    line-height: 1.5;
+    /* Dua cahaya neon samar di sudut atas. Satu-satunya hiasan di seluruh
+       berkas ini; sisanya mengerjakan sesuatu. */
+    background-image:
+        radial-gradient(60rem 30rem at 10% -10%, rgba(255, 92, 168, .12), transparent 60%),
+        radial-gradient(50rem 28rem at 95%  -5%, rgba(0, 240, 255, .10), transparent 60%);
+    background-attachment: fixed;
+}
+
+a { color: var(--pb-cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+img { max-width: 100%; height: auto; display: block; }
+
+/* Fokus keyboard harus selalu terlihat. Jangan pernah dimatikan. */
+:focus-visible {
+    outline: 2px solid var(--pb-cyan);
+    outline-offset: 2px;
+    border-radius: var(--pb-r-sm);
+}
+
+::selection { background: var(--pb-pink); color: var(--pb-latar); }
+
+/* ==========================================================================
+   3. TATA LETAK
+   ========================================================================== */
+
+.pb-wadah {
+    width: 100%;
+    max-width: 1180px;
+    margin-inline: auto;
+    padding-inline: var(--pb-s4);
+}
+
+.pb-isi { padding-block: var(--pb-s6); }
+
+.pb-bagian + .pb-bagian { margin-top: var(--pb-s6); }
+
+.pb-kisi {
+    display: grid;
+    gap: var(--pb-s4);
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.pb-kisi-2 { display: grid; gap: var(--pb-s4); grid-template-columns: 1fr; }
+.pb-baris  { display: flex; gap: var(--pb-s3); flex-wrap: wrap; align-items: center; }
+.pb-baris--rata { justify-content: space-between; }
+
+@media (min-width: 900px) {
+    .pb-kisi-2 { grid-template-columns: 2fr 1fr; align-items: start; }
+}
+
+/* ==========================================================================
+   4. TIPOGRAFI
+   ========================================================================== */
+
+h1, h2, h3, h4 {
+    font-family: var(--pb-judul);
+    font-weight: 400;
+    line-height: 1.15;
+    margin: 0 0 var(--pb-s3);
+    letter-spacing: -.25px;
+}
+
+h1 { font-size: 2.5rem; }
+h2 { font-size: 1.75rem; }
+h3 { font-size: 1.25rem; }
+h4 { font-size: 1.0625rem; }
+
+p { margin: 0 0 var(--pb-s3); max-width: 68ch; }
+
+.pb-utama   { font-size: 3.5rem; line-height: 1.08; letter-spacing: -.5px; }
+.pb-timpa   { color: var(--pb-teks-lemah); }
+.pb-samar   { color: var(--pb-teks-samar); }
+.pb-kecil   { font-size: .8125rem; line-height: 1.4; }
+
+/* Angka selalu monospace bertabular — supaya kolom harga lurus ke bawah
+   dan digit tidak bergeser saat nilainya berubah. */
+.pb-angka {
+    font-family: var(--pb-angka);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+}
+
+.pb-harga {
+    font-family: var(--pb-angka);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    font-size: 1.5rem;
+    color: var(--pb-pink);
+}
+
+.pb-harga--besar { font-size: 2rem; }
+.pb-harga--netral { color: var(--pb-teks); }
+
+.pb-label {
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: var(--pb-teks-samar);
+}
+
+/* ==========================================================================
+   5. KARTU
+   ========================================================================== */
+
+.pb-kartu {
+    background: var(--pb-lapis-1);
+    border: 1px solid var(--pb-garis);
+    border-radius: var(--pb-r-lg);
+    padding: var(--pb-s4);
+}
+
+.pb-kartu--naik   { background: var(--pb-lapis-3); }
+.pb-kartu--rapat  { padding: var(--pb-s3); }
+
+/* Kartu layanan di katalog. Garis atas memakai --aksen, yang diisi dari
+   kolom accent_color kategori. Jadi warna katalog ditentukan data, bukan CSS. */
+.pb-kartu--aksen {
+    border-top: 3px solid var(--aksen);
+    transition: border-color var(--pb-cepat), background var(--pb-cepat);
+}
+
+a.pb-kartu--aksen:hover {
+    background: var(--pb-lapis-2);
+    border-color: var(--aksen);
+    text-decoration: none;
+}
+
+.pb-kartu__judul {
+    font-family: var(--pb-judul);
+    font-size: 1.375rem;
+    margin: 0 0 var(--pb-s1);
+    color: var(--pb-teks);
+}
+
+.pb-kartu__kaki {
+    margin-top: var(--pb-s3);
+    padding-top: var(--pb-s3);
+    border-top: 1px solid var(--pb-garis);
+}
+
+/* ==========================================================================
+   6. LENCANA STATUS
+   --------------------------------------------------------------------------
+   Nama kelasnya sengaja sama dengan nilai yang dikembalikan
+   Order::warnaStatus(), jadi di Blade cukup ditulis:
+
+       <span class="pb-lencana pb-lencana--{{ $order->warnaStatus() }}">
+
+   Tidak perlu satu pun if di view.
+   ========================================================================== */
+
+.pb-lencana {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--pb-s1);
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    border: 1px solid currentColor;
+    white-space: nowrap;
+}
+
+.pb-lencana::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 999px;
+    background: currentColor;
+}
+
+.pb-lencana--pink  { color: var(--pb-pink);  background: rgba(255, 92, 168, .10); }
+.pb-lencana--cyan  { color: var(--pb-cyan);  background: rgba(0, 240, 255, .10); }
+.pb-lencana--ungu  { color: var(--pb-ungu);  background: rgba(188, 108, 255, .10); }
+.pb-lencana--peach { color: var(--pb-peach); background: rgba(255, 184, 107, .10); }
+.pb-lencana--merah { color: var(--pb-merah); background: rgba(255, 180, 171, .10); }
+.pb-lencana--abu   { color: var(--pb-teks-samar); background: rgba(139, 142, 177, .10); }
+
+/* ==========================================================================
+   7. FORMULIR
+   ========================================================================== */
+
+.pb-bidang { margin-bottom: var(--pb-s4); }
+
+.pb-bidang > label {
+    display: block;
+    margin-bottom: var(--pb-s2);
+    font-size: .875rem;
+    font-weight: 600;
+    color: var(--pb-teks);
+}
+
+.pb-bidang__bantuan {
+    margin: var(--pb-s1) 0 0;
+    font-size: .75rem;
+    color: var(--pb-teks-samar);
+}
+
+.pb-input, .pb-pilih, .pb-area {
+    width: 100%;
+    padding: 11px 14px;
+    background: var(--pb-lapis-0);
+    border: 1px solid var(--pb-garis-kuat);
+    border-radius: var(--pb-r);
+    color: var(--pb-teks);
+    font-family: inherit;
+    font-size: .9375rem;
+    transition: border-color var(--pb-cepat), background var(--pb-cepat);
+}
+
+.pb-input::placeholder, .pb-area::placeholder { color: var(--pb-teks-samar); }
+
+.pb-input:focus, .pb-pilih:focus, .pb-area:focus {
+    border-color: var(--pb-cyan);
+    background: var(--pb-latar);
+    outline: none;
+}
+
+.pb-area { min-height: 110px; resize: vertical; }
+
+.pb-pilih {
+    appearance: none;
+    padding-right: 38px;
+    /* Panah dibuat dari SVG inline supaya tidak butuh berkas gambar. */
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%238B8EB1'%3E%3Cpath d='M4.5 6.5 8 10l3.5-3.5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    background-size: 16px;
+}
+
+/* Angka diketik dengan huruf monospace supaya sejajar saat dibaca ulang. */
+.pb-input[type="number"] { font-family: var(--pb-angka); font-variant-numeric: tabular-nums; }
+
+/* Keadaan salah. Dipasang bersama pesan di bawahnya, tidak sendirian —
+   warna saja bukan cara yang bisa diandalkan untuk menyampaikan kesalahan. */
+.pb-input.salah, .pb-pilih.salah, .pb-area.salah { border-color: var(--pb-merah); }
+
+.pb-salah {
+    margin: var(--pb-s2) 0 0;
+    font-size: .8125rem;
+    color: var(--pb-merah);
+}
+
+/* ==========================================================================
+   8. TABEL
+   ========================================================================== */
+
+.pb-tabel { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+
+.pb-tabel th {
+    text-align: left;
+    padding: var(--pb-s2) var(--pb-s3);
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .3px;
+    color: var(--pb-teks-samar);
+    border-bottom: 1px solid var(--pb-garis);
+}
+
+.pb-tabel td {
+    padding: var(--pb-s3);
+    border-bottom: 1px solid var(--pb-garis);
+    vertical-align: top;
+}
+
+.pb-tabel tr:last-child td { border-bottom: none; }
+.pb-tabel .kanan { text-align: right; }
+.pb-tabel .kanan, .pb-tabel .nominal {
+    font-family: var(--pb-angka);
+    font-variant-numeric: tabular-nums;
+}
+
+.pb-tabel__total td {
+    border-top: 1px solid var(--pb-garis-kuat);
+    font-weight: 600;
+    color: var(--pb-teks);
+}
+
+/* ==========================================================================
+   9. TIMELINE & ALUR TUJUH TAHAP
+   ========================================================================== */
+
+.pb-alur { list-style: none; margin: 0; padding: 0; }
+
+.pb-alur li {
+    position: relative;
+    padding: 0 0 var(--pb-s4) var(--pb-s5);
+    border-left: 2px solid var(--pb-garis);
+}
+
+.pb-alur li:last-child { border-left-color: transparent; padding-bottom: 0; }
+
+.pb-alur li::before {
+    content: '';
+    position: absolute;
+    left: -7px; top: 2px;
+    width: 12px; height: 12px;
+    border-radius: 999px;
+    background: var(--pb-latar);
+    border: 2px solid var(--pb-garis-kuat);
+}
+
+.pb-alur li.lewat::before   { background: var(--pb-cyan);  border-color: var(--pb-cyan); }
+.pb-alur li.lewat           { border-left-color: var(--pb-cyan); }
+.pb-alur li.kini::before    { background: var(--pb-pink);  border-color: var(--pb-pink); }
+.pb-alur li.kini .pb-alur__judul { color: var(--pb-pink); }
+
+.pb-alur__judul { font-weight: 600; font-size: .9375rem; margin: 0; }
+.pb-alur__waktu {
+    font-family: var(--pb-angka);
+    font-size: .75rem;
+    color: var(--pb-teks-samar);
+    margin: 2px 0 0;
+}
+
+/* ==========================================================================
+   10. TOMBOL, NOTIFIKASI, NAVIGASI, RESPONSIF
+   ========================================================================== */
+
+.pb-tombol {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--pb-s2);
+    padding: 11px 20px;
+    border: 1px solid transparent;
+    border-radius: var(--pb-r);
+    font-family: inherit;
+    font-size: .9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: filter var(--pb-cepat), background var(--pb-cepat);
+}
+
+.pb-tombol:hover { text-decoration: none; filter: brightness(1.12); }
+.pb-tombol:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+
+.pb-tombol--utama   { background: var(--pb-pink); color: var(--pb-latar); }
+.pb-tombol--kedua   { background: var(--pb-lapis-3); color: var(--pb-teks); border-color: var(--pb-garis-kuat); }
+.pb-tombol--garis   { background: transparent; color: var(--pb-cyan); border-color: var(--pb-cyan); }
+.pb-tombol--bahaya  { background: transparent; color: var(--pb-merah); border-color: var(--pb-merah); }
+.pb-tombol--lebar   { width: 100%; }
+.pb-tombol--kecil   { padding: 7px 14px; font-size: .8125rem; }
+
+/* Notifikasi. Garis kiri tebal, bukan latar penuh — supaya teksnya tetap
+   terbaca dan halaman tidak jadi berwarna-warni. */
+.pb-kabar {
+    padding: var(--pb-s3) var(--pb-s4);
+    border-radius: var(--pb-r);
+    border-left: 3px solid;
+    background: var(--pb-lapis-2);
+    margin-bottom: var(--pb-s4);
+}
+
+.pb-kabar p:last-child { margin-bottom: 0; }
+.pb-kabar--berhasil { border-left-color: var(--pb-cyan);  }
+.pb-kabar--perhatian{ border-left-color: var(--pb-peach); }
+.pb-kabar--gagal    { border-left-color: var(--pb-merah); }
+.pb-kabar--info     { border-left-color: var(--pb-ungu);  }
+
+/* Navigasi */
+.pb-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(11, 15, 43, .92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--pb-garis);
+}
+
+.pb-nav__isi {
+    display: flex;
+    align-items: center;
+    gap: var(--pb-s4);
+    min-height: 64px;
+    flex-wrap: wrap;
+}
+
+.pb-nav__merek {
+    font-family: var(--pb-judul);
+    font-size: 1.375rem;
+    color: var(--pb-teks);
+    letter-spacing: -.25px;
+}
+.pb-nav__merek:hover { text-decoration: none; color: var(--pb-pink); }
+.pb-nav__merek b { color: var(--pb-pink); font-weight: 400; }
+
+.pb-nav__tautan { display: flex; gap: var(--pb-s4); flex-wrap: wrap; align-items: center; }
+
+.pb-nav__tautan a {
+    color: var(--pb-teks-lemah);
+    font-size: .9375rem;
+    font-weight: 500;
+    padding-block: 4px;
+    border-bottom: 2px solid transparent;
+}
+.pb-nav__tautan a:hover { color: var(--pb-teks); text-decoration: none; }
+.pb-nav__tautan a.kini  { color: var(--pb-pink); border-bottom-color: var(--pb-pink); }
+
+.pb-nav__kanan { margin-left: auto; display: flex; gap: var(--pb-s3); align-items: center; }
+
+/* Kaki halaman */
+.pb-kaki {
+    margin-top: var(--pb-s6);
+    padding-block: var(--pb-s4);
+    border-top: 1px solid var(--pb-garis);
+    color: var(--pb-teks-samar);
+    font-size: .8125rem;
+}
+
+/* Responsif */
+@media (max-width: 720px) {
+    .pb-wadah { padding-inline: var(--pb-s3); }
+    .pb-isi   { padding-block: var(--pb-s4); }
+    h1 { font-size: 1.75rem; }
+    .pb-utama { font-size: 2rem; }
+    .pb-nav__isi { padding-block: var(--pb-s2); }
+    .pb-nav__kanan { margin-left: 0; width: 100%; }
+}
+
+/* Hormati pengaturan sistem yang meminta gerak dikurangi. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+    }
+}
