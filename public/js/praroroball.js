@@ -31,6 +31,13 @@
         return 'Rp ' + Math.round(n).toLocaleString('id-ID');
     }
 
+    /* Tidak semua angka adalah uang. Jumlah pengguna, jumlah pesanan, dan
+       jumlah halaman juga pantas dianimasikan, tapi "Rp 5 pengguna" jelas
+       salah. Ini saudara tanpa awalannya. */
+    function angkaPolos(n) {
+        return Math.round(n).toLocaleString('id-ID');
+    }
+
     /* ======================================================================
        2. ANGKA BERPUTAR NAIK
        ----------------------------------------------------------------------
@@ -58,15 +65,17 @@
 
         opsi = opsi || {};
         var durasi = opsi.durasi || 650;
+
+        /* Pemilih format. Uang adalah bawaannya karena itu yang paling
+           sering dipakai di project ini; opsi.polos mematikan awalan Rp. */
+        var tulis  = opsi.polos ? angkaPolos : rupiah;
         var dari   = typeof opsi.dari === 'number'
-            ? opsi.dari
-            : parseFloat(el.getAttribute('data-angka') || '0') || 0;
 
         el.setAttribute('data-angka', String(ke));
 
         /* Jalur pintas: tanpa animasi, langsung tulis nilainya. */
         if (kurangiGerak || dari === ke) {
-            el.textContent = rupiah(ke);
+            el.textContent = tulis(ke);
             return;
         }
 
@@ -81,13 +90,13 @@
             if (mulai === null) mulai = waktu;
 
             var t = Math.min((waktu - mulai) / durasi, 1);
-            el.textContent = rupiah(dari + (ke - dari) * pelanDiAkhir(t));
+            el.textContent = tulis(dari + (ke - dari) * pelanDiAkhir(t));
 
             if (t < 1) {
                 el._pbAnimasi = requestAnimationFrame(langkah);
             } else {
                 el._pbAnimasi = null;
-                el.textContent = rupiah(ke);   /* pastikan angka akhirnya persis */
+                el.textContent = tulis(ke);   /* pastikan angka akhirnya persis */
             }
         }
 
@@ -207,7 +216,13 @@
            memainkan perjalanannya. */
         var daftar = document.querySelectorAll('[data-angka]');
         for (var i = 0; i < daftar.length; i++) {
-            angkaNaik(daftar[i], parseFloat(daftar[i].getAttribute('data-angka')) || 0, { dari: 0, durasi: 900 });
+            angkaNaik(daftar[i], parseFloat(daftar[i].getAttribute('data-angka')) || 0, {
+                dari:   0,
+                durasi: 900,
+                /* Cukup tulis data-polos di elemennya untuk mematikan "Rp".
+                   Tanpa nilai — kehadiran atributnya saja yang dibaca. */
+                polos:  daftar[i].hasAttribute('data-polos')
+            });
         }
     }
 
@@ -218,5 +233,5 @@
     }
 
     /* Satu-satunya nama yang ditaruh di window. */
-    window.PraroroBall = { angkaNaik: angkaNaik, rupiah: rupiah };
+    window.PraroroBall = { angkaNaik: angkaNaik, rupiah: rupiah, angkaPolos: angkaPolos };
 })();

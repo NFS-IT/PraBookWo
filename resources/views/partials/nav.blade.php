@@ -31,7 +31,30 @@
                 <x-ikon nama="panel" /> Layanan
             </a>
 
-            @auth
+                            @auth
+                {{--
+                    Tautan Panel hanya ditampilkan untuk admin dan operator.
+
+                    PENTING: ini BUKAN penjagaan keamanan. Menyembunyikan
+                    tautan cuma merapikan tampilan — alamat /panel tetap bisa
+                    diketik langsung oleh siapa pun. Yang benar-benar menjaga
+                    adalah RoleMiddleware di routes/web.php.
+
+                    Keduanya perlu, dan tugasnya berbeda:
+                      @if di sini  -> supaya pelanggan tidak melihat tautan
+                                      yang akan menolaknya
+                      middleware   -> supaya pelanggan tidak bisa masuk
+                                      walaupun tahu alamatnya
+
+                    Mengandalkan @if saja adalah kesalahan keamanan yang
+                    paling sering terjadi di aplikasi web pemula.
+                --}}
+                @if (auth()->user()->punyaPeran(App\Models\User::ROLE_ADMIN, App\Models\User::ROLE_OPERATOR))
+                    <a href="{{ route('panel.beranda') }}" @class(['kini' => request()->routeIs('panel.*')])>
+                        <x-ikon nama="panel" /> Panel
+                    </a>
+                @endif
+
                 <a href="#">{{-- Tahap 10 --}}<x-ikon nama="nota" /> Pesanan Saya</a>
                 <a href="#">{{-- Tahap 12 --}}<x-ikon nama="konsultasi" /> Konsultasi</a>
                 <a href="#">{{-- Tahap 11 --}}<x-ikon nama="lacak" /> Lacak</a>
@@ -50,16 +73,28 @@
 
                 <span class="pb-kecil pb-samar">{{ auth()->user()->name }}</span>
 
-                <a href="#" class="pb-tombol pb-tombol--garis pb-tombol--kecil">
-                    <x-ikon nama="keluar" /> Keluar
-                </a>
+                                {{--
+                    Keluar harus POST, bukan tautan biasa. Kalau <a href>,
+                    siapa pun bisa memasang gambar tersembunyi mengarah ke
+                    /keluar di situs lain dan melempar keluar setiap pengguna
+                    PraroroBall yang kebetulan membukanya.
+
+                    Formulirnya display:inline supaya tombolnya tetap
+                    sebaris dengan elemen navigasi lainnya.
+                --}}
+                <form method="POST" action="{{ route('keluar') }}" style="display:inline">
+                    @csrf
+                    <button type="submit" class="pb-tombol pb-tombol--garis pb-tombol--kecil">
+                        <x-ikon nama="keluar" /> Keluar
+                    </button>
+                </form>
             @endauth
 
             @guest
-                <a href="#" class="pb-tombol pb-tombol--kedua pb-tombol--kecil">
+                <a href="{{ route('daftar') }}" class="pb-tombol pb-tombol--kedua pb-tombol--kecil">
                     <x-ikon nama="daftar" /> Daftar
                 </a>
-                <a href="#" class="pb-tombol pb-tombol--utama pb-tombol--kecil">
+                <a href="{{ route('masuk') }}" class="pb-tombol pb-tombol--utama pb-tombol--kecil">
                     <x-ikon nama="masuk" /> Masuk
                 </a>
             @endguest
