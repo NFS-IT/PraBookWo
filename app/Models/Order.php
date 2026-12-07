@@ -49,7 +49,6 @@ class Order extends Model
     */
     public const STATUS_DRAFT               = 'draft';
     public const STATUS_MENUNGGU_KONFIRMASI = 'menunggu_konfirmasi';
-    public const STATUS_KONSULTASI          = 'konsultasi';
     public const STATUS_MENUNGGU_DP         = 'menunggu_dp';
     public const STATUS_ANTRIAN_PRODUKSI    = 'antrian_produksi';
     public const STATUS_PRODUKSI            = 'produksi';
@@ -63,7 +62,6 @@ class Order extends Model
     public const STATUS_LABEL = [
         self::STATUS_DRAFT               => 'Keranjang',
         self::STATUS_MENUNGGU_KONFIRMASI => 'Menunggu Konfirmasi',
-        self::STATUS_KONSULTASI          => 'Konsultasi',
         self::STATUS_MENUNGGU_DP         => 'Menunggu Pembayaran DP',
         self::STATUS_ANTRIAN_PRODUKSI    => 'Antrian Produksi',
         self::STATUS_PRODUKSI            => 'Sedang Diproduksi',
@@ -89,7 +87,6 @@ class Order extends Model
     public const STATUS_WARNA = [
         self::STATUS_DRAFT               => 'abu',
         self::STATUS_MENUNGGU_KONFIRMASI => 'ungu',
-        self::STATUS_KONSULTASI          => 'ungu',
         self::STATUS_MENUNGGU_DP         => 'peach',
         self::STATUS_ANTRIAN_PRODUKSI    => 'ungu',
         self::STATUS_PRODUKSI            => 'ungu',
@@ -104,7 +101,6 @@ class Order extends Model
     public const BOLEH_DIBATALKAN = [
         self::STATUS_DRAFT,
         self::STATUS_MENUNGGU_KONFIRMASI,
-        self::STATUS_KONSULTASI,
         self::STATUS_MENUNGGU_DP,
     ];
 

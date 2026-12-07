@@ -5,7 +5,11 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Auth\RegisterController;
 use App\Http\Controllers\Admin\DashboardController;
-
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ConsultationController;
+use App\Http\Controllers\PaymentController;
+use App\Http\Controllers\MyOrderController;
+use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 
 /*
 |--------------------------------------------------------------------------
@@ -127,12 +131,38 @@ Route::post('/keluar', [LoginController::class, 'keluar'])
 |
 */
 
+
 Route::middleware(['auth', 'role:admin,operator'])
     ->prefix('panel')
     ->name('panel.')
     ->group(function () {
-        Route::get('/', [DashboardController::class, 'index'])->name('beranda');
+
+        Route::get('/', [DashboardController::class, 'index'])
+            ->name('beranda');
+
+        // Khusus Admin: pengelolaan pesanan dan pembayaran.
+        Route::middleware('role:admin')
+            ->prefix('pesanan')
+            ->name('pesanan.')
+            ->group(function () {
+
+                Route::get('/', [AdminOrderController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/{order}', [AdminOrderController::class, 'show'])
+                    ->name('show');
+
+                Route::post('/{order}/konfirmasi', [AdminOrderController::class, 'konfirmasi'])
+                    ->name('konfirmasi');
+
+                Route::post('/pembayaran/{payment}/verifikasi', [AdminOrderController::class, 'verifikasi'])
+                    ->name('pembayaran.verifikasi');
+
+                Route::post('/pembayaran/{payment}/tolak', [AdminOrderController::class, 'tolak'])
+                    ->name('pembayaran.tolak');
+            });
     });
+
 
 /*
 |--------------------------------------------------------------------------
@@ -145,3 +175,41 @@ Route::middleware(['auth', 'role:admin,operator'])
 | Tahap 17 : panel admin lengkap
 |
 */
+Route::middleware('auth')->group(function () {
+    Route::get('/keranjang', [OrderController::class, 'keranjang'])
+        ->name('pesanan.keranjang');
+
+    Route::post('/layanan/{serviceCategory}/pesan', [OrderController::class, 'simpanItem'])
+        ->name('pesanan.item.store');
+
+    // Checkout keranjang.
+    Route::post('/keranjang/checkout', [OrderController::class, 'checkout'])
+        ->name('pesanan.checkout');
+    // Konsultasi pelanggan.
+Route::get('/konsultasi', [ConsultationController::class, 'index'])
+    ->name('konsultasi.index');
+
+Route::get('/konsultasi/buat', [ConsultationController::class, 'create'])
+    ->name('konsultasi.create');
+
+Route::post('/konsultasi', [ConsultationController::class, 'store'])
+    ->name('konsultasi.store');
+
+Route::get('/konsultasi/{consultation}', [ConsultationController::class, 'show'])
+    ->name('konsultasi.show');
+
+Route::post('/konsultasi/{consultation}/pesan', [ConsultationController::class, 'sendMessage'])
+    ->name('konsultasi.message.store');
+    // Pembayaran pelanggan.
+Route::get('/pesanan/{order}/pembayaran', [PaymentController::class, 'show'])
+    ->name('pembayaran.show');
+
+Route::post('/pesanan/{order}/pembayaran', [PaymentController::class, 'store'])
+    ->name('pembayaran.store');
+    // Riwayat pesanan pelanggan.
+Route::get('/pesanan-saya', [MyOrderController::class, 'index'])
+    ->name('pesanan.index');
+    // Detail pesanan pelanggan.
+Route::get('/pesanan-saya/{order}', [MyOrderController::class, 'show'])
+    ->name('pesanan.show');
+});
