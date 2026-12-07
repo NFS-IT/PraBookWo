@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
  * Satu opsi yang dipilih untuk satu item pesanan, beku sebagai salinan.
- *
+ *  
  * Kelas ini sengaja dibuat sebagai model biasa, bukan pivot belongsToMany
  * antara OrderItem dan OptionValue. Pivot Laravel akan membaca nama dan
  * nilai dari option_values yang hidup — persis yang ingin dihindari.

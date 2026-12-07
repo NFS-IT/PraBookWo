@@ -1,69 +1,159 @@
+
 @extends('layouts.app')
 
-@section('judul', 'Panel')
+@section('judul', 'Dashboard Admin')
 
 @section('isi')
+<div class="pb-wadah">
+    <div class="pb-isi">
 
-<div class="pb-baris pb-baris--rata">
-    <div>
-        <h1 style="margin-bottom:4px">Panel {{ auth()->user()->labelPeran() }}</h1>
-        <p class="pb-timpa" style="margin:0">
-            Halaman ini dijaga <span class="pb-angka">role:admin,operator</span>.
-            Anda lolos karena peran Anda <span class="pb-angka">{{ auth()->user()->role }}</span>.
-        </p>
+        {{-- HEADER --}}
+        <section class="pb-bagian">
+            <p class="pb-label">PUSAT KENDALI ADMIN</p>
+
+            <h1 class="pb-utama pb-utama--neon">
+                Dashboard Admin
+            </h1>
+
+            <p class="pb-teks-lemah">
+                Pantau aktivitas pesanan dan pembayaran pelanggan.
+            </p>
+        </section>
+
+        {{-- STATISTIK OPERASIONAL --}}
+        <section class="pb-bagian">
+            <div class="pb-kepala-bagian">
+                <div>
+                    <h2>Ringkasan Operasional</h2>
+                    <p class="pb-teks-lemah">
+                        Kondisi pesanan dan pembayaran saat ini.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pb-kisi">
+
+                <div class="pb-kartu pb-kartu--aksen">
+                    <p class="pb-label">Total Pesanan</p>
+                    <p class="pb-harga pb-harga--besar pb-harga--netral"
+                       data-polos
+                       data-angka="{{ $jumlahPesanan }}">
+                        0
+                    </p>
+                </div>
+
+                <div class="pb-kartu pb-kartu--aksen">
+                    <p class="pb-label">Menunggu Konfirmasi</p>
+                    <p class="pb-harga pb-harga--besar pb-harga--netral"
+                       data-polos
+                       data-angka="{{ $menungguKonfirmasi }}">
+                        0
+                    </p>
+                </div>
+
+                <div class="pb-kartu pb-kartu--aksen">
+                    <p class="pb-label">Menunggu Verifikasi</p>
+                    <p class="pb-harga pb-harga--besar pb-harga--netral"
+                       data-polos
+                       data-angka="{{ $menungguVerifikasi }}">
+                        0
+                    </p>
+                </div>
+
+                <div class="pb-kartu pb-kartu--aksen">
+                    <p class="pb-label">Antrian Produksi</p>
+                    <p class="pb-harga pb-harga--besar pb-harga--netral"
+                       data-polos
+                       data-angka="{{ $antrianProduksi }}">
+                        0
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        {{-- AKSES CEPAT --}}
+        <section class="pb-kartu pb-bagian">
+            <div class="pb-kartu__isi">
+                <h2>Pengelolaan Pesanan</h2>
+
+                <p class="pb-teks-lemah">
+                    Periksa pesanan masuk dan tindak lanjuti pembayaran pelanggan.
+                </p>
+
+                <a href="{{ route('panel.pesanan.index') }}"
+                   class="pb-tombol pb-tombol--utama">
+                    Kelola Pesanan
+                </a>
+            </div>
+        </section>
+
+        {{-- INFORMASI SISTEM --}}
+        <section class="pb-bagian">
+            <div class="pb-kepala-bagian">
+                <div>
+                    <h2>Informasi Sistem</h2>
+                    <p class="pb-teks-lemah">
+                        Ringkasan pengguna dan katalog layanan.
+                    </p>
+                </div>
+            </div>
+
+            <div class="pb-kisi">
+
+                <div class="pb-kartu">
+                    <p class="pb-label">Pengguna Terdaftar</p>
+                    <p class="pb-harga pb-harga--besar pb-harga--netral"
+                       data-polos
+                       data-angka="{{ $jumlahPengguna }}">
+                        0
+                    </p>
+                </div>
+
+                <div class="pb-kartu">
+                    <p class="pb-label">Kategori Layanan</p>
+                    <p class="pb-harga pb-harga--besar pb-harga--netral"
+                       data-polos
+                       data-angka="{{ $jumlahKategori }}">
+                        0
+                    </p>
+                </div>
+
+            </div>
+        </section>
+
+        {{-- SEBARAN PERAN --}}
+        <section class="pb-kartu pb-bagian">
+            <div class="pb-kartu__isi">
+                <h2>Pengguna Berdasarkan Peran</h2>
+
+                <div class="pb-tabel-bungkus">
+                    <table class="pb-tabel">
+                        <thead>
+                            <tr>
+                                <th>Peran</th>
+                                <th class="kanan">Jumlah</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach ($perPeran as $peran => $jumlah)
+                                <tr>
+                                    <td>
+                                        {{ App\Models\User::ROLE_LABEL[$peran] ?? $peran }}
+                                    </td>
+
+                                    <td class="kanan pb-angka">
+                                        {{ angka($jumlah) }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
     </div>
-    <span class="pb-lencana pb-lencana--cyan">
-        <x-ikon nama="panel" /> Terjaga
-    </span>
 </div>
-
-<div class="pb-kisi" style="margin-top:32px">
-
-    {{--
-        data-angka dibaca praroroball.js saat halaman selesai dimuat, lalu
-        angkanya dihitung naik dari 0 ke nilai itu. Isi awalnya ditulis 0
-        supaya halaman tetap masuk akal kalau JavaScript dimatikan.
-
-        data-polos mematikan awalan "Rp". Ketiga angka di sini adalah
-        cacah, bukan uang.
-    --}}
-    <div class="pb-kartu pb-kartu--aksen">
-        <p class="pb-label">Pengguna terdaftar</p>
-        <p class="pb-harga pb-harga--besar pb-harga--netral" data-polos data-angka="{{ $jumlahPengguna }}">0</p>
-    </div>
-
-    <div class="pb-kartu pb-kartu--aksen">
-        <p class="pb-label">Kategori layanan</p>
-        <p class="pb-harga pb-harga--besar pb-harga--netral" data-polos data-angka="{{ $jumlahKategori }}">0</p>
-    </div>
-
-    <div class="pb-kartu pb-kartu--aksen">
-        <p class="pb-label">Pesanan masuk</p>
-        <p class="pb-harga pb-harga--besar pb-harga--netral" data-polos data-angka="{{ $jumlahPesanan }}">0</p>
-    </div>
-
-</div>
-
-<div class="pb-kartu" style="margin-top:24px">
-    <p class="pb-label">Sebaran peran</p>
-    <table class="pb-tabel">
-        <thead>
-            <tr><th>Peran</th><th class="kanan">Jumlah</th></tr>
-        </thead>
-        <tbody>
-            @foreach ($perPeran as $peran => $jumlah)
-                <tr>
-                    <td>{{ App\Models\User::ROLE_LABEL[$peran] ?? $peran }}</td>
-                    <td class="kanan pb-angka">{{ angka($jumlah) }}</td>
-                </tr>
-            @endforeach
-        </tbody>
-    </table>
-</div>
-
-<p class="pb-kecil pb-samar" style="margin-top:24px">
-    Panel yang sesungguhnya dibangun di Tahap 17. Halaman ini hanya bukti
-    bahwa penjagaan peran sudah bekerja.
-</p>
-
 @endsection
