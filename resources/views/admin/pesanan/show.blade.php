@@ -367,4 +367,102 @@
 @endif
     </div>
 </div>
+{{-- ====================================================================
+     TAUTAN KE MODUL LANJUTAN — Tahap 14-16
+     ====================================================================
+
+     Satu pesanan disentuh tiga modul setelah pembayaran: produksi,
+     pengiriman, dan return. Tanpa bagian ini, admin yang sedang membuka satu
+     pesanan harus kembali ke papan kerja lalu mencari kode pesanannya lagi.
+
+     Tautan ditampilkan menurut keadaan pesanan, bukan semuanya sekaligus —
+     tombol "Kemas Paket" pada pesanan yang masih diproduksi cuma menghasilkan
+     penolakan dari OrderWorkflowService.
+     ==================================================================== --}}
+<section class="pb-kartu pb-bagian">
+    <div class="pb-kartu__isi">
+        <h2>Tahap Lanjutan</h2>
+
+        {{-- Produksi --}}
+        @if ($order->productionStages->isNotEmpty())
+            <div class="pb-baris pb-baris--rata" style="margin-bottom:16px">
+                <div style="flex:1">
+                    <p class="pb-label" style="margin-bottom:6px">Produksi</p>
+                    <x-tahap-produksi :tahap="$order->productionStages" ringkas />
+                </div>
+                <a href="{{ route('panel.produksi.show', $order) }}"
+                   class="pb-tombol pb-tombol--kedua pb-tombol--kecil">
+                    <x-ikon nama="produksi" /> Buka Papan Produksi
+                </a>
+            </div>
+        @endif
+
+        {{-- Pengiriman --}}
+        @if ($order->status === \App\Models\Order::STATUS_SIAP_KIRIM && $order->shipments->isEmpty())
+            <div class="pb-baris pb-baris--rata" style="margin-bottom:16px">
+                <div style="flex:1">
+                    <p class="pb-label" style="margin-bottom:2px">Pengiriman</p>
+                    <p class="pb-kecil pb-samar" style="margin:0">
+                        Pesanan sudah lunas dan siap dikemas.
+                    </p>
+                </div>
+                <a href="{{ route('panel.pengiriman.buat', $order) }}"
+                   class="pb-tombol pb-tombol--utama pb-tombol--kecil">
+                    <x-ikon nama="kirim" /> Kemas &amp; Buat Surat Jalan
+                </a>
+            </div>
+        @endif
+
+        @foreach ($order->shipments as $kiriman)
+            <div class="pb-baris pb-baris--rata" style="margin-bottom:16px">
+                <div style="flex:1">
+                    <p class="pb-label" style="margin-bottom:2px">Kiriman</p>
+                    <p class="pb-kecil" style="margin:0">
+                        <span class="pb-lencana pb-lencana--{{ $kiriman->warnaStatus() }}">
+                            {{ $kiriman->labelStatus() }}
+                        </span>
+                        {{ $kiriman->courier }}
+                        @if ($kiriman->tracking_number)
+                            &middot; <span class="pb-angka">{{ $kiriman->tracking_number }}</span>
+                        @endif
+                    </p>
+                </div>
+                <a href="{{ route('panel.pengiriman.invoice', $kiriman) }}" target="_blank"
+                   class="pb-tombol pb-tombol--kedua pb-tombol--kecil">
+                    <x-ikon nama="nota" /> Surat Jalan
+                </a>
+            </div>
+        @endforeach
+
+        {{-- Return --}}
+        @foreach ($order->returns as $retur)
+            <div class="pb-baris pb-baris--rata" style="margin-bottom:16px">
+                <div style="flex:1">
+                    <p class="pb-label" style="margin-bottom:2px">Return</p>
+                    <p class="pb-kecil" style="margin:0">
+                        <span class="pb-lencana pb-lencana--{{ $retur->warnaStatus() }}">
+                            {{ $retur->labelStatus() }}
+                        </span>
+                        {{ $retur->labelAlasan() }}
+                        @if ($retur->labelKeputusan())
+                            &middot; {{ $retur->labelKeputusan() }}
+                        @endif
+                    </p>
+                </div>
+                <a href="{{ route('panel.retur.tinjau', $retur) }}"
+                   class="pb-tombol pb-tombol--{{ $retur->isDiajukan() ? 'utama' : 'kedua' }} pb-tombol--kecil">
+                    <x-ikon nama="balik" /> {{ $retur->isDiajukan() ? 'Tinjau' : 'Lihat' }}
+                </a>
+            </div>
+        @endforeach
+
+        @if ($order->productionStages->isEmpty() && $order->shipments->isEmpty() && $order->returns->isEmpty())
+            <p class="pb-samar" style="margin:0">
+                Belum ada tahap lanjutan. Produksi dimulai sendiri setelah bukti
+                pembayaran DP diverifikasi di atas.
+            </p>
+        @endif
+    </div>
+</section>
+
 @endsection

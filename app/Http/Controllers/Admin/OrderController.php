@@ -36,6 +36,17 @@ public function show(Order $order)
         'items.options',
         'payments.verifiedBy',
         'statusLogs.changedBy',
+
+        /*
+         | Ditambahkan di Tahap 14-16 untuk bagian "Tahap Lanjutan" di bawah
+         | halaman. Tanpa tiga baris ini, view tetap jalan — Eloquent memuat
+         | relasinya sendiri saat pertama dipanggil — tapi setiap kiriman dan
+         | setiap return menembak query tersendiri. Dimuat di sini supaya
+         | jumlah query tetap sama berapa pun isinya.
+         */
+        'productionStages',
+        'shipments',
+        'returns',
     ]);
 
     return view('admin.pesanan.show', [
@@ -76,7 +87,7 @@ public function konfirmasi(
 
     return redirect()
         ->back()
-        ->with('success', 'Pesanan berhasil dikonfirmasi. Tagihan DP telah ditetapkan.');
+        ->with('berhasil', 'Pesanan berhasil dikonfirmasi. Tagihan DP telah ditetapkan.');
 }
 /**
  * Memverifikasi bukti pembayaran pelanggan.
@@ -156,19 +167,64 @@ public function verifikasi(
             'note' => null,
         ]);
 
+        /*
+         |----------------------------------------------------------------------
+         | Pemicu alur sesudah verifikasi — ditambahkan di Tahap 14-16
+         |----------------------------------------------------------------------
+         |
+         | Sebelum ini, verifikasi DP hanya memindahkan status ke
+         | antrian_produksi, dan verifikasi pelunasan tidak memindahkan apa-apa.
+         | Dua akibatnya:
+         |
+         |   1. Papan kerja produksi selalu kosong. Status pesanan sudah
+         |      "Antrian Produksi", tapi tabel production_stages tidak punya
+         |      satu baris pun, jadi operator tidak punya apa pun untuk
+         |      dikerjakan dan tidak ada pesan error yang menjelaskan kenapa.
+         |
+         |   2. Pesanan yang pelunasannya sudah diverifikasi berhenti di
+         |      menunggu_pelunasan selamanya. Uangnya tercatat masuk, tapi
+         |      pesanan tidak pernah mencapai siap_kirim, jadi tidak pernah
+         |      muncul di modul pengiriman.
+         |
+         | Dua blok di bawah yang menutup keduanya. Keduanya berada di DALAM
+         | transaksi yang sama dengan pembaruan baris pembayaran di atas —
+         | jadi mustahil ada pembayaran terverifikasi tanpa akibat alurnya,
+         | atau sebaliknya.
+         */
         if ($payment->type === Payment::TYPE_DP) {
+
+            /*
+             * Urutannya: buat tahapnya dulu, baru pindahkan statusnya.
+             *
+             * Kalau dibalik, ada jeda sesaat ketika pesanan sudah berstatus
+             * "Antrian Produksi" sementara tahapnya belum ada. Di dalam satu
+             * transaksi jeda itu tidak terlihat dari luar, tapi urutan ini
+             * tetap dipilih supaya pembacanya tidak perlu memikirkannya.
+             */
+            $workflow->siapkanTahapProduksi($order);
+
             $workflow->transition(
                 $order,
                 Order::STATUS_ANTRIAN_PRODUKSI,
                 auth()->id(),
-                'Pembayaran DP berhasil diverifikasi Admin.'
+                'Pembayaran DP berhasil diverifikasi Admin. '
+                . 'Pesanan masuk antrian produksi dan empat tahap kerjanya dibuat.'
+            );
+        }
+
+        if ($payment->type === Payment::TYPE_PELUNASAN) {
+            $workflow->transition(
+                $order,
+                Order::STATUS_SIAP_KIRIM,
+                auth()->id(),
+                'Pelunasan berhasil diverifikasi Admin. Pesanan siap dikemas dan dikirim.'
             );
         }
     });
 
     return redirect()
         ->back()
-        ->with('success', 'Pembayaran berhasil diverifikasi.');
+        ->with('berhasil', 'Pembayaran berhasil diverifikasi.');
 }
 /**
  * Menolak bukti pembayaran pelanggan.
@@ -204,6 +260,6 @@ public function tolak(Request $request, Payment $payment)
 
     return redirect()
         ->back()
-        ->with('success', 'Bukti pembayaran berhasil ditolak.');
+        ->with('berhasil', 'Bukti pembayaran berhasil ditolak.');
 }
 }

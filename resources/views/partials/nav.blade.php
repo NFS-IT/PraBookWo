@@ -27,17 +27,49 @@
                     </a>
                 @endif
 
+                {{--
+                    Papan kerja produksi: admin DAN operator — Tahap 14.
+
+                    Ini tautan terpenting bagi operator, satu-satunya halaman
+                    yang dia pakai sehari-hari, jadi ditaruh di navigasi utama
+                    dan bukan disembunyikan di dalam panel.
+                --}}
+                @if (auth()->user()->punyaPeran(App\Models\User::ROLE_ADMIN, App\Models\User::ROLE_OPERATOR))
+                    <a href="{{ route('panel.produksi.index') }}"
+                       @class(['kini' => request()->routeIs('panel.produksi.*')])>
+                        <x-ikon nama="produksi" /> Produksi
+                    </a>
+                @endif
+
+                {{--
+                    Pengiriman dan return: admin saja — Tahap 15 dan 16.
+
+                    Rutenya dijaga 'role:admin' di routes/web.php. @if di sini
+                    cuma supaya operator tidak melihat tautan yang akan
+                    menolaknya — bukan penjagaan keamanan.
+                --}}
+                @if (auth()->user()->punyaPeran(App\Models\User::ROLE_ADMIN))
+                    <a href="{{ route('panel.pengiriman.index') }}"
+                       @class(['kini' => request()->routeIs('panel.pengiriman.*')])>
+                        <x-ikon nama="kirim" /> Pengiriman
+                    </a>
+
+                    <a href="{{ route('panel.retur.index') }}"
+                       @class(['kini' => request()->routeIs('panel.retur.*')])>
+                        <x-ikon nama="balik" /> Return
+                    </a>
+                @endif
+
                 <a href="{{ route('pesanan.index') }}"
                    @class(['kini' => request()->routeIs('pesanan.*')])>
                     <x-ikon nama="nota" /> Pesanan Saya
                 </a>
 
-                <a href="#">
+                {{-- Dulu href="#". Rutenya sudah ada sejak Tahap 12, cuma
+                     belum pernah disambungkan ke navigasi. --}}
+                <a href="{{ route('konsultasi.index') }}"
+                   @class(['kini' => request()->routeIs('konsultasi.*')])>
                     <x-ikon nama="konsultasi" /> Konsultasi
-                </a>
-
-                <a href="#">
-                    <x-ikon nama="lacak" /> Lacak
                 </a>
             @endauth
 

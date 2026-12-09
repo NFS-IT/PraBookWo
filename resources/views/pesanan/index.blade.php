@@ -49,9 +49,36 @@
                                 </h2>
                             </div>
 
-                            <span class="pb-lencana pb-lencana--{{ $order->warnaStatus() }}">
-                                {{ $order->labelStatus() }}
-                            </span>
+                            <div class="pb-baris" style="gap:6px">
+                                {{--
+                                    Lencana return — Tahap 16.
+
+                                    Ditampilkan di samping lencana status supaya
+                                    pelanggan tahu pengajuannya sedang ditinjau
+                                    tanpa harus membuka halaman detail.
+
+                                    $order->returns sudah di-eager load
+                                    MyOrderController, jadi first() di sini
+                                    menyaring koleksi di memori dan tidak
+                                    menembak query baru per kartu.
+                                --}}
+                                @php
+                                    $returBerjalan = $order->returns->first(fn ($r) => in_array($r->status, [
+                                        App\Models\OrderReturn::STATUS_DIAJUKAN,
+                                        App\Models\OrderReturn::STATUS_DISETUJUI,
+                                    ], true));
+                                @endphp
+
+                                @if ($returBerjalan)
+                                    <span class="pb-lencana pb-lencana--{{ $returBerjalan->warnaStatus() }}">
+                                        <x-ikon nama="balik" /> Return {{ $returBerjalan->labelStatus() }}
+                                    </span>
+                                @endif
+
+                                <span class="pb-lencana pb-lencana--{{ $order->warnaStatus() }}">
+                                    {{ $order->labelStatus() }}
+                                </span>
+                            </div>
                         </div>
 
                         <div class="pb-divider"></div>
@@ -77,6 +104,28 @@
                         </div>
 
                         <div class="pb-divider"></div>
+
+                        {{--
+                            Kemajuan produksi dan kurir — Tahap 14 dan 15.
+
+                            Mode ringkas dipakai di sini (empat titik berwarna
+                            saja) supaya kartu pesanan tidak jadi terlalu
+                            tinggi. Versi lengkap dengan nama tahap ada di
+                            halaman detail.
+                        --}}
+                        <div class="pb-baris pb-baris--rata" style="margin-bottom:12px">
+                            <x-tahap-produksi :tahap="$order->productionStages" ringkas />
+
+                            @if ($order->shipmentTerakhir)
+                                <span class="pb-kecil pb-samar">
+                                    <x-ikon nama="kirim" /> {{ $order->shipmentTerakhir->courier }}
+                                    @if ($order->shipmentTerakhir->tracking_number)
+                                        &middot;
+                                        <span class="pb-angka">{{ $order->shipmentTerakhir->tracking_number }}</span>
+                                    @endif
+                                </span>
+                            @endif
+                        </div>
 
                         <a href="{{ route('pesanan.show', $order) }}"
    class="pb-tombol pb-tombol--utama"
