@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\OrderReturn;
 use App\Models\Payment;
 use App\Models\ServiceCategory;
 use App\Models\User;
@@ -36,6 +37,32 @@ class DashboardController extends Controller
 
             // Statistik pembayaran
             'menungguVerifikasi' => Payment::menunggu()->count(),
+
+            /*
+             | Statistik tiga modul yang ditambahkan di Tahap 14-16.
+             |
+             | sedangProduksi memakai scope berstatus() dengan DUA argumen,
+             | bukan where() biasa: pesanan yang "sedang di produksi" mencakup
+             | yang masih di antrian maupun yang sudah dikerjakan. Memisahnya
+             | jadi dua angka di dasbor cuma menambah kotak tanpa menambah
+             | informasi.
+             */
+            'sedangProduksi' => Order::berstatus(
+                Order::STATUS_ANTRIAN_PRODUKSI,
+                Order::STATUS_PRODUKSI
+            )->count(),
+
+            'perluDikemas' => Order::where(
+                'status',
+                Order::STATUS_SIAP_KIRIM
+            )->count(),
+
+            'sedangDikirim' => Order::where(
+                'status',
+                Order::STATUS_DIKIRIM
+            )->count(),
+
+            'returPerluDitinjau' => OrderReturn::perluDitinjau()->count(),
 
             // Sebaran pengguna
             'perPeran' => User::query()

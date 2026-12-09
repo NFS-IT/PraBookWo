@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Models\ProductionStage;
 
 class OrderWorkflowService
 {
@@ -104,4 +105,141 @@ class OrderWorkflowService
             return $order;
         });
     }
+
+    /**
+     * Membuat empat tahap produksi untuk pesanan yang DP-nya diverifikasi.
+     */
+    public function siapkanTahapProduksi(Order $order): void
+    {
+        DB::transaction(function () use ($order) {
+            $order = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($order->id);
+
+            foreach (ProductionStage::template() as $tahap) {
+                ProductionStage::firstOrCreate(
+                    [
+                        'order_id' => $order->id,
+                        'stage' => $tahap['stage'],
+                    ],
+                    $tahap
+                );
+            }
+        });
+    }
+
+    /**
+     * Memulai satu tahap produksi.
+     */
+    public function mulaiTahap(
+        ProductionStage $productionStage,
+        int $operatorId
+    ): ProductionStage {
+        return DB::transaction(function () use (
+            $productionStage,
+            $operatorId
+        ) {
+            $tahap = ProductionStage::query()
+                ->lockForUpdate()
+                ->findOrFail($productionStage->id);
+
+            $order = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($tahap->order_id);
+
+            if ($tahap->status !== 'menunggu') {
+                throw ValidationException::withMessages([
+                    'tahap' => 'Tahap ini tidak sedang menunggu untuk dimulai.',
+                ]);
+            }
+
+            if (! in_array($order->status, [
+                Order::STATUS_ANTRIAN_PRODUKSI,
+                Order::STATUS_PRODUKSI,
+            ], true)) {
+                throw ValidationException::withMessages([
+                    'tahap' => 'Pesanan belum berada dalam proses produksi.',
+                ]);
+            }
+
+            $tahapSebelumnyaBelumSelesai = ProductionStage::query()
+                ->where('order_id', $order->id)
+                ->where('sort_order', '<', $tahap->sort_order)
+                ->where('status', '!=', 'selesai')
+                ->exists();
+
+            if ($tahapSebelumnyaBelumSelesai) {
+                throw ValidationException::withMessages([
+                    'tahap' => 'Selesaikan tahap sebelumnya terlebih dahulu.',
+                ]);
+            }
+
+            $tahap->status = 'berjalan';
+            $tahap->operator_id = $operatorId;
+            $tahap->started_at = now();
+            $tahap->save();
+
+            if ($order->status === Order::STATUS_ANTRIAN_PRODUKSI) {
+                $this->transition(
+                    $order,
+                    Order::STATUS_PRODUKSI,
+                    $operatorId,
+                    'Produksi pesanan mulai dikerjakan.'
+                );
+            }
+
+            return $tahap;
+        });
+    }
+
+    /**
+     * Menyelesaikan satu tahap produksi.
+     */
+    public function selesaikanTahap(
+        ProductionStage $productionStage,
+        int $operatorId,
+        ?string $note = null
+    ): Order {
+        return DB::transaction(function () use (
+            $productionStage,
+            $operatorId,
+            $note
+        ) {
+            $tahap = ProductionStage::query()
+                ->lockForUpdate()
+                ->findOrFail($productionStage->id);
+
+            $order = Order::query()
+                ->lockForUpdate()
+                ->findOrFail($tahap->order_id);
+
+            if ($tahap->status !== 'berjalan') {
+                throw ValidationException::withMessages([
+                    'tahap' => 'Hanya tahap yang sedang berjalan yang dapat diselesaikan.',
+                ]);
+            }
+
+            $tahap->status = 'selesai';
+            $tahap->finished_at = now();
+            $tahap->note = $note;
+            $tahap->save();
+
+            $semuaTahapSelesai = ! ProductionStage::query()
+                ->where('order_id', $order->id)
+                ->where('status', '!=', 'selesai')
+                ->exists();
+
+            if ($semuaTahapSelesai) {
+                return $this->transition(
+                    $order,
+                    Order::STATUS_MENUNGGU_PELUNASAN,
+                    $operatorId,
+                    'Seluruh tahap produksi telah selesai.'
+                );
+            }
+
+            return $order;
+        });
+    }
+
 }
