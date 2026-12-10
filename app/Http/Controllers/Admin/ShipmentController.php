@@ -9,6 +9,7 @@ use App\Models\Order;
 use App\Models\Shipment;
 use App\Services\OrderWorkflowService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 /**
@@ -137,26 +138,33 @@ class ShipmentController extends Controller
     }
 
     public function simpan(SimpanPengirimanRequest $request, Order $order): RedirectResponse
-    {
+{
+    try {
         $shipment = $this->alur->siapkanPengiriman(
             $order,
             $request->validated(),
             auth()->id()
         );
 
-        /*
-         * Diarahkan langsung ke halaman surat jalan, bukan kembali ke daftar.
-         *
-         * Yang dilakukan admin tepat sesudah menyimpan pengiriman adalah
-         * mencetak surat jalannya. Mengembalikannya ke daftar berarti dia
-         * harus mencari lagi baris yang baru saja dibuatnya.
-         */
         return redirect()
             ->route('panel.pengiriman.invoice', $shipment)
             ->with('berhasil',
                 'Pengiriman dibuat. Invoice / surat jalan siap dicetak dan ditempel di paket.');
-    }
 
+    } catch (\Throwable $e) {
+        Log::error('Gagal menyimpan pengiriman', [
+            'order_id' => $order->id,
+            'order_code' => $order->order_code,
+            'admin_id' => auth()->id(),
+            'message' => $e->getMessage(),
+            'file' => $e->getFile(),
+            'line' => $e->getLine(),
+            'trace' => $e->getTraceAsString(),
+        ]);
+
+        throw $e;
+    }
+}
     /*
     |--------------------------------------------------------------------------
     | Invoice / surat jalan
