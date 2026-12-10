@@ -67,10 +67,17 @@
 
                 {{-- Dulu href="#". Rutenya sudah ada sejak Tahap 12, cuma
                      belum pernah disambungkan ke navigasi. --}}
-                <a href="{{ route('konsultasi.index') }}"
-                   @class(['kini' => request()->routeIs('konsultasi.*')])>
-                    <x-ikon nama="konsultasi" /> Konsultasi
-                </a>
+                @if (auth()->user()->punyaPeran(App\Models\User::ROLE_ADMIN, App\Models\User::ROLE_OPERATOR))
+    <a href="{{ route('panel.konsultasi.index') }}"
+       @class(['kini' => request()->routeIs('panel.konsultasi.*')])>
+        <x-ikon nama="konsultasi" /> Konsultasi Pelanggan
+    </a>
+@else
+    <a href="{{ route('konsultasi.index') }}"
+       @class(['kini' => request()->routeIs('konsultasi.*')])>
+        <x-ikon nama="konsultasi" /> Konsultasi
+    </a>
+@endif
             @endauth
 
         </div>

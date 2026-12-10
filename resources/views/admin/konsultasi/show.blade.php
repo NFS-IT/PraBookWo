@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('judul', 'Detail Konsultasi')
@@ -7,7 +6,14 @@
 <div class="pb-wadah">
     <div class="pb-isi">
 
+        {{-- HEADER --}}
         <section class="pb-bagian">
+            <a href="{{ route('panel.konsultasi.index') }}"
+               class="pb-tombol"
+               style="display:inline-flex; margin-bottom:16px;">
+                ← Kembali ke Konsultasi
+            </a>
+
             <p class="pb-label">LAYANAN PELANGGAN</p>
 
             <h1 class="pb-utama pb-utama--neon">
@@ -19,7 +25,7 @@
             </p>
         </section>
 
-        {{-- Informasi konsultasi --}}
+        {{-- INFORMASI KONSULTASI --}}
         <section class="pb-kartu">
             <div class="pb-kartu__isi">
 
@@ -40,7 +46,7 @@
                 <div class="pb-teks-lemah">
                     <p>
                         <strong>Pelanggan:</strong>
-                        {{ $konsultasi->user?->name ?? 'Pengguna tidak tersedia' }}
+                        {{ $konsultasi->user?->name ?? 'Pengguna tidak ditemukan' }}
                     </p>
 
                     <p>
@@ -49,185 +55,231 @@
                     </p>
 
                     <p>
-                        <strong>Pesanan terkait:</strong>
-                        @if ($konsultasi->order)
-                            {{ $konsultasi->order->order_code }}
-                        @else
+                        <strong>Tanggal konsultasi:</strong>
+                        {{ $konsultasi->created_at?->format('d M Y, H:i') ?? '-' }}
+                    </p>
+
+                    @if ($konsultasi->order)
+                        <p>
+                            <strong>Pesanan terkait:</strong>
+                            <a href="{{ route('panel.pesanan.show', $konsultasi->order) }}">
+                                {{ $konsultasi->order->order_code ?? $konsultasi->order->id }}
+                            </a>
+                        </p>
+                    @else
+                        <p>
+                            <strong>Jenis konsultasi:</strong>
                             Konsultasi umum
-                        @endif
-                    </p>
-
-                    <p>
-                        <strong>Dibuat:</strong>
-                        {{ $konsultasi->created_at?->format('d/m/Y H:i') ?? '-' }}
-                    </p>
+                        </p>
+                    @endif
                 </div>
-
-                <a
-                    href="{{ route('panel.konsultasi.index') }}"
-                    class="pb-tombol pb-tombol--kedua"
-                >
-                    Kembali ke Daftar
-                </a>
 
             </div>
         </section>
 
-        {{-- Riwayat percakapan --}}
-        <section class="pb-kartu">
-            <div class="pb-kartu__isi">
-
-                <div class="pb-kepala-bagian">
-                    <div>
-                        <h2>Riwayat Percakapan</h2>
-
-                        <p class="pb-teks-lemah">
-                            {{ $konsultasi->messages->count() }} pesan
-                        </p>
-                    </div>
+        {{-- RIWAYAT PERCAKAPAN --}}
+        <section class="pb-bagian">
+            <div class="pb-kepala-bagian">
+                <div>
+                    <p class="pb-label">RIWAYAT PERCAKAPAN</p>
+                    <h2>Pesan Pelanggan dan Admin</h2>
                 </div>
+
+                <span class="pb-teks-lemah">
+                    {{ $konsultasi->messages->count() }} pesan
+                </span>
+            </div>
+
+            <div style="
+                display:flex;
+                flex-direction:column;
+                gap:16px;
+                margin-top:20px;
+            ">
 
                 @forelse ($konsultasi->messages as $pesan)
                     @php
-                        $pesanDariTim = $pesan->user
-                            && in_array($pesan->user->role, [
-                                \App\Models\User::ROLE_ADMIN,
-                                \App\Models\User::ROLE_OPERATOR,
-                            ]);
+                        $dariAdmin = $pesan->dariAdmin();
                     @endphp
 
-                    <div class="pb-kartu" style="margin-bottom: 14px;">
+                    <article class="pb-kartu"
+                        style="
+                            max-width:85%;
+                            align-self:{{ $dariAdmin ? 'flex-end' : 'flex-start' }};
+                            width:fit-content;
+                            min-width:250px;
+                        ">
+
                         <div class="pb-kartu__isi">
 
-                            <div class="pb-kepala-bagian">
-                                <div>
-                                    <strong>
-                                        {{ $pesan->labelPengirim() }}
-                                    </strong>
+                            {{-- IDENTITAS PENGIRIM --}}
+                            <div style="
+                                display:flex;
+                                justify-content:space-between;
+                                align-items:center;
+                                gap:16px;
+                                flex-wrap:wrap;
+                                margin-bottom:12px;
+                            ">
+                                <strong>
+                                    {{ $pesan->user?->name ?? 'Pengguna' }}
+                                </strong>
 
-                                    <p class="pb-teks-lemah">
-                                        {{ $pesanDariTim ? 'Tim PraRoroBall' : 'Pelanggan' }}
-                                        ·
-                                        {{ $pesan->created_at?->format('d/m/Y H:i') }}
-                                    </p>
-                                </div>
-
-                                <span class="pb-lencana {{ $pesanDariTim ? 'pb-lencana--ungu' : 'pb-lencana--kuning' }}">
-                                    {{ $pesanDariTim ? 'Tim Admin' : 'Pelanggan' }}
+                                <span class="pb-lencana {{ $dariAdmin ? 'pb-lencana--ungu' : 'pb-lencana--kuning' }}">
+                                    {{ $pesan->labelPengirim() }}
                                 </span>
                             </div>
 
-                            <p style="white-space: pre-line; overflow-wrap: anywhere;">{{ $pesan->body }}</p>
+                            {{-- ISI PESAN --}}
+                            <div style="
+                                white-space:pre-wrap;
+                                overflow-wrap:anywhere;
+                                line-height:1.7;
+                            ">{{ $pesan->body }}</div>
 
+                            {{-- LAMPIRAN --}}
                             @if ($pesan->urlLampiran())
-                                <p>
-                                    <a
-                                        href="{{ $pesan->urlLampiran() }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                    >
+                                <div style="margin-top:14px;">
+                                    <a href="{{ $pesan->urlLampiran() }}"
+                                       target="_blank"
+                                       rel="noopener noreferrer">
+                                        <x-ikon nama="lampiran" />
                                         Lihat Lampiran
                                     </a>
-                                </p>
+                                </div>
                             @endif
 
+                            {{-- WAKTU PESAN --}}
+                            <p class="pb-teks-lemah"
+                               style="font-size:12px; margin-top:14px; margin-bottom:0;">
+                                {{ $pesan->created_at?->format('d M Y, H:i') ?? '-' }}
+                            </p>
+
                         </div>
-                    </div>
+                    </article>
+
                 @empty
-                    <div class="pb-kabar pb-kabar--info">
-                        Belum ada pesan dalam konsultasi ini.
+                    <div class="pb-kartu">
+                        <div class="pb-kartu__isi">
+                            <p class="pb-teks-lemah">
+                                Belum ada pesan dalam konsultasi ini.
+                            </p>
+                        </div>
                     </div>
                 @endforelse
 
             </div>
         </section>
 
-        {{-- Form balasan --}}
-        @if (!$konsultasi->isSelesai())
-
-            <section class="pb-kartu">
+        {{-- FORM BALAS PESAN --}}
+        <section class="pb-bagian">
+            <div class="pb-kartu">
                 <div class="pb-kartu__isi">
 
-                    <div class="pb-kepala-bagian">
-                        <div>
-                            <h2>Balas Pesan</h2>
+                    @if ($konsultasi->isSelesai())
 
-                            <p class="pb-teks-lemah">
-                                Balasan akan dikirim kepada pelanggan.
-                            </p>
-                        </div>
-                    </div>
+                        <p class="pb-label">KONSULTASI SELESAI</p>
 
-                    <form
-                        action="{{ route('panel.konsultasi.message.store', $konsultasi) }}"
-                        method="POST"
-                    >
-                        @csrf
+                        <h2>Percakapan telah ditutup</h2>
 
-                        <div class="pb-formulir">
-                            <label for="body">Isi Pesan</label>
+                        <p class="pb-teks-lemah">
+                            Konsultasi ini sudah ditandai selesai.
+                            Admin/operator tidak dapat mengirim pesan baru.
+                        </p>
 
-                            <textarea
-                                name="body"
-                                id="body"
-                                rows="5"
-                                maxlength="5000"
-                                required
-                                placeholder="Tuliskan balasan untuk pelanggan..."
-                            >{{ old('body') }}</textarea>
+                    @else
 
-                            @error('body')
-                                <p class="pb-teks-lemah">{{ $message }}</p>
-                            @enderror
-                        </div>
+                        <p class="pb-label">BALAS PELANGGAN</p>
 
-                        <button
-                            type="submit"
-                            class="pb-tombol pb-tombol--utama"
+                        <h2>Kirim Pesan</h2>
+
+                        <p class="pb-teks-lemah">
+                            Balasan akan langsung muncul di halaman konsultasi pelanggan.
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="{{ route('panel.konsultasi.message.store', $konsultasi) }}"
+                            style="margin-top:20px;"
                         >
-                            Kirim Balasan
-                        </button>
-                    </form>
+                            @csrf
+
+                            <div class="pb-formulir">
+                                <label for="body">
+                                    Isi Pesan
+                                </label>
+
+                                <textarea
+                                    name="body"
+                                    id="body"
+                                    rows="5"
+                                    maxlength="5000"
+                                    required
+                                    placeholder="Tuliskan balasan untuk pelanggan..."
+                                >{{ old('body') }}</textarea>
+
+                                @error('body')
+                                    <p style="color:#ff6b6b; margin-top:6px;">
+                                        {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
+
+                            <div style="
+                                display:flex;
+                                justify-content:flex-end;
+                                margin-top:16px;
+                            ">
+                                <button
+                                    type="submit"
+                                    class="pb-tombol pb-tombol--utama"
+                                >
+                                    Kirim Balasan
+                                </button>
+                            </div>
+                        </form>
+
+                    @endif
 
                 </div>
-            </section>
-
-            {{-- Selesaikan konsultasi --}}
-            <section class="pb-kartu">
-                <div class="pb-kartu__isi">
-
-                    <h2>Selesaikan Konsultasi</h2>
-
-                    <p class="pb-teks-lemah">
-                        Gunakan tindakan ini jika pertanyaan pelanggan
-                        sudah ditangani dan percakapan tidak perlu dilanjutkan.
-                    </p>
-
-                    <form
-                        action="{{ route('panel.konsultasi.selesai', $konsultasi) }}"
-                        method="POST"
-                        onsubmit="return confirm('Yakin ingin menyelesaikan konsultasi ini?')"
-                    >
-                        @csrf
-
-                        <button
-                            type="submit"
-                            class="pb-tombol pb-tombol--kedua"
-                        >
-                            Tandai Selesai
-                        </button>
-                    </form>
-
-                </div>
-            </section>
-
-        @else
-
-            <div class="pb-kabar pb-kabar--info">
-                Konsultasi ini sudah selesai. Balasan baru tidak dapat dikirim.
             </div>
+        </section>
 
-        @endif
+        {{-- TUTUP KONSULTASI --}}
+        @unless ($konsultasi->isSelesai())
+            <section class="pb-bagian">
+                <div class="pb-kartu">
+                    <div class="pb-kartu__isi">
+
+                        <p class="pb-label">TINDAKAN ADMIN</p>
+
+                        <h2>Tutup Konsultasi</h2>
+
+                        <p class="pb-teks-lemah">
+                            Gunakan tindakan ini jika pertanyaan pelanggan
+                            sudah dijawab dan tidak membutuhkan tindak lanjut.
+                        </p>
+
+                        <form
+                            method="POST"
+                            action="{{ route('panel.konsultasi.selesai', $konsultasi) }}"
+                            onsubmit="return confirm('Yakin ingin menutup konsultasi ini?')"
+                            style="margin-top:16px;"
+                        >
+                            @csrf
+
+                            <button
+                                type="submit"
+                                class="pb-tombol"
+                            >
+                                Tandai Selesai
+                            </button>
+                        </form>
+
+                    </div>
+                </div>
+            </section>
+        @endunless
 
     </div>
 </div>
