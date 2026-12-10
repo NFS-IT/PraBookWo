@@ -1,3 +1,4 @@
+
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductionController;
 use App\Http\Controllers\Admin\ShipmentController;
 use App\Http\Controllers\Admin\ReturnController;
+use App\Http\Controllers\Admin\ConsultationController as AdminConsultationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -67,6 +69,29 @@ Route::middleware(['auth', 'role:admin,operator'])
 
         Route::get('/', [DashboardController::class, 'index'])
             ->name('beranda');
+
+        /*
+        |--------------------------------------------------------------------------
+        | Konsultasi - Admin dan Operator
+        |--------------------------------------------------------------------------
+        */
+
+        Route::prefix('konsultasi')
+            ->name('konsultasi.')
+            ->group(function () {
+
+                Route::get('/', [AdminConsultationController::class, 'index'])
+                    ->name('index');
+
+                Route::get('/{consultation}', [AdminConsultationController::class, 'show'])
+                    ->name('show');
+
+                Route::post('/{consultation}/pesan', [AdminConsultationController::class, 'sendMessage'])
+                    ->name('message.store');
+
+                Route::post('/{consultation}/selesai', [AdminConsultationController::class, 'selesai'])
+                    ->name('selesai');
+            });
 
         /*
         |--------------------------------------------------------------------------
@@ -192,7 +217,12 @@ Route::middleware('auth')->group(function () {
     Route::post('/keranjang/checkout', [OrderController::class, 'checkout'])
         ->name('pesanan.checkout');
 
-    // Konsultasi.
+    /*
+    |--------------------------------------------------------------------------
+    | Konsultasi Pelanggan
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/konsultasi', [ConsultationController::class, 'index'])
         ->name('konsultasi.index');
 
@@ -208,21 +238,36 @@ Route::middleware('auth')->group(function () {
     Route::post('/konsultasi/{consultation}/pesan', [ConsultationController::class, 'sendMessage'])
         ->name('konsultasi.message.store');
 
-    // Pembayaran.
+    /*
+    |--------------------------------------------------------------------------
+    | Pembayaran
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/pesanan/{order}/pembayaran', [PaymentController::class, 'show'])
         ->name('pembayaran.show');
 
     Route::post('/pesanan/{order}/pembayaran', [PaymentController::class, 'store'])
         ->name('pembayaran.store');
 
-    // Riwayat dan detail pesanan.
+    /*
+    |--------------------------------------------------------------------------
+    | Riwayat dan Detail Pesanan
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/pesanan-saya', [MyOrderController::class, 'index'])
         ->name('pesanan.index');
 
     Route::get('/pesanan-saya/{order}', [MyOrderController::class, 'show'])
         ->name('pesanan.show');
 
-    // Pengajuan retur pelanggan.
+    /*
+    |--------------------------------------------------------------------------
+    | Pengajuan Retur Pelanggan
+    |--------------------------------------------------------------------------
+    */
+
     Route::get('/pesanan-saya/{order}/retur', [ReturnRequestController::class, 'create'])
         ->name('pesanan.retur.create');
 
